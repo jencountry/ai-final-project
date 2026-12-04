@@ -9,6 +9,7 @@
     13주차의 첫 번째 일입니다. 고치기 전에 「명세」부터 복원하세요.
 """
 import csv
+from datetime import datetime
 
 import config
 
@@ -36,7 +37,17 @@ def 정제(행들, 설정):
             continue
 
         try:
-            값 = int(원값)
+            if 설정["이름"] == "수면기록" and "~" in 원값:
+                시작, 끝 = (
+                    datetime.strptime(시간.strip(), "%H:%M")
+                    for 시간 in 원값.split("~")
+                )
+                지속분 = (끝 - 시작).total_seconds() / 60
+                if 지속분 < 0:
+                    지속분 += 24 * 60
+                값 = 지속분 / 60
+            else:
+                값 = int(원값)
         except ValueError:
             버림["숫자가 아님"] += 1
             continue
